@@ -185,17 +185,22 @@ All requests come from `192.168.56.66` with `User-Agent: sqlmap/1.7`.
 
 ---
 
-## 6. Recommendations (priority order)
+## 6.7 Solution
 
-1. **Encrypt everything:** HTTPS, SFTP/FTPS, SSH instead of Telnet, POP3S/IMAPS, SMTP with STARTTLS/TLS.
-2. **Patch / upgrade:** Apache 2.2.8, PHP 5.2.4, vsFTPd 2.3.4, OpenSSH 4.7p1, Ubuntu 8.04 (all end-of-life).
-3. **Credentials:** strong unique passwords, no reuse across services, MFA, disable root remote login.
-4. **Application security:** parameterised queries, input validation, output encoding, secure cookies.
-5. **Network:** segmentation, close unused ports (Telnet, SMB, MySQL), egress filtering, DAI/DHCP snooping.
-6. **Monitoring:** IDS (Suricata/Snort) rules for scans, sqlmap, DNS/ICMP tunnelling, ARP anomalies.
-7. **Management:** SNMPv3, change default community strings.
+| Issue | Simple fix |
+|---|---|
+| **HTTP, FTP, Telnet, POP3, SMTP in cleartext** | Use the secure versions (HTTPS, SFTP, SSH, POP3S/IMAPS, SMTP + TLS) and turn off the old ones |
+| **Stolen session cookie** | New session ID at each login, `Secure` and `HttpOnly` cookie flags, short expiry, MFA |
+| **Reused or weak passwords** | A different strong password per service, a password manager, MFA, change the curreznt passwords, they are too easy to brute-force |
+| **SNMP `public`** | Use SNMPv3, or change the default and allow only the admin PC |
+| **Port scan** | Firewall set to "block all, allow only what's needed" |
+| **SSH brute-force** | Update OpenSSH, use keys instead of passwords, no root login, fail2ban |
+| **SQL injection** | Prepared statements |
+| **Path traversal** | Allow only a list of permitted files |
+| **XSS** | Clean the output (`htmlspecialchars`) and add a CSP header |
+| **ARP spoofing** | Dynamic ARP Inspection on the switch, static ARP for the gateway, `arpwatch`, Use a HTTPS, watch all the traffic |
+| **Exfiltration (ICMP and DNS)** | Allow DNS only to your own server, limit outgoing traffic, watch for odd DNS names and big pings |
+| **Old software** | Update Apache, PHP, OpenSSH, Ubuntu, etc |
 
----
 
-## 7 Solution
 
