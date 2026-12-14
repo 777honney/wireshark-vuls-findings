@@ -2,6 +2,9 @@
 
 Network traffic analysis of an intentionally vulnerable lab using Wireshark. The goal is to identify insecure protocols, leaked credentials, attacker behaviour and the matching mitigations.
 
+<img width="958" height="320" alt="image" src="https://github.com/user-attachments/assets/ba9e0e18-4f8d-4e8c-a207-fe2e4d32c2f3" />
+
+
 > **Scope:** isolated training lab only. All credentials below are lab values. Redact them before publishing this repository.
 
 ---
@@ -68,6 +71,8 @@ DNS resolves `intranet.lab.local`, `update.lab.local` and `wiki.lab.local` (fram
 ### 3.3 FTP (frames 28–40)
 FTP sends commands and credentials in cleartext.
 
+<img width="835" height="203" alt="image" src="https://github.com/user-attachments/assets/95ae7cf2-5d20-4d0a-84c8-97ec11485ab7" />
+
 | Frame | Direction | Content | Meaning |
 |---|---|---|---|
 | 28 | server → client | `220 (vsFTPd 2.3.4)` | Banner, vulnerable version |
@@ -91,6 +96,9 @@ FTP sends commands and credentials in cleartext.
 **Fix:** disable Telnet, use SSH with keys, forbid root login.
 
 ### 3.4 POP3 (frames 86–94)
+
+<img width="959" height="484" alt="image" src="https://github.com/user-attachments/assets/b5f88503-ca04-4f10-9f9d-34429986bc84" />
+
 - `+OK POP3 ready` → `USER marie.dupont` → `PASS Printemps2026` → `+OK Logged in.`
 - POP3 (port 110) is the protocol used by mail clients to **retrieve** mail. `+OK` means the command was accepted, so the login succeeded.
 - Account: **marie.dupont** / **Printemps2026** (seasonal + year, a weak, guessable pattern).
