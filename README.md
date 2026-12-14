@@ -136,9 +136,18 @@ SMTP is used to **send** mail. The server offers `250-AUTH LOGIN PLAIN` without 
 
 ### 3.8 SSH (frames 156–215)
 - `192.168.56.66` opens **12 consecutive SSH connections** (source ports 45000–45011) to `192.168.56.20:22`; each gets the banner `SSH-2.0-OpenSSH_4.7p1 Debian-8ubuntu1`.
-- SSH lets a user log into another machine securely and run commands remotely. Port 22 being open is not a vulnerability by itself, but **OpenSSH 4.7p1 (2007)** is outdated, and the repeated short connections look like **brute-force / banner-grabbing**.
 
-**Fix:** update OpenSSH, key-only auth, disable root login, fail2ban / rate limiting, restrict by firewall.
+Reconstitution:
+
+<img width="478" height="178" alt="image" src="https://github.com/user-attachments/assets/88942ed5-5351-49c5-9344-7af2eb723a37" />
+
+-Of course it doesn't work please it's a lab, but in a real case i can log in the machine.
+- SSH lets a user log into another machine securely and run commands remotely. Port 22 being open is not a vulnerability but you can still try to have  connections by using **brute-force / banner-grabbing** (Nmap ports explotation).
+
+  <img width="873" height="163" alt="image" src="https://github.com/user-attachments/assets/1749b7c3-ec1b-4220-82a8-b6f38a7b6657" />
+
+
+**Fix:** update OpenSSH, key-only auth, disable root login, restrict by firewall.
 
 ### 3.9 Web attacks (frames 216–248)
 All requests come from `192.168.56.66` with `User-Agent: sqlmap/1.7`.
@@ -151,27 +160,6 @@ All requests come from `192.168.56.66` with `User-Agent: sqlmap/1.7`.
 | 243 | `/search.php?q=<script>alert(document.cookie)</script>` | Reflected XSS |
 
 - The server answers `200 OK` with `root:x:0:0:root:/root:/bin/bash` (content of `/etc/passwd`) to every request. In a real test only the traversal request should return that; here it is a lab artefact, but it shows the application is exploitable.
-
-**Fix:** prepared statements, input validation/whitelisting for file names, output encoding + CSP, a WAF, least-privilege DB account.
-
-### 3.10 ARP spoofing (frames 249–251)
-- Two unsolicited ARP replies from MAC `aa:aa:aa:00:00:66` claim to be **`192.168.56.1`** (the gateway), followed by a legitimate reply from `aa:aa:aa:00:00:01`.
-- Two different MACs for the same IP = classic **ARP poisoning** (man-in-the-middle setup). Wireshark flags it as "duplicate use of IP".
-
-**Fix:** Dynamic ARP Inspection, DHCP snooping, port security, static ARP for critical hosts.
-
-### 3.11 ICMP exfiltration (frames 252–256)
-- `192.168.56.10` sends 5 ICMP Echo Requests to `192.168.56.66` whose payload starts with `EXFIL:` followed by Base64 and a counter (`...0`, `...1` … `...4`).
-- The decoded fragment is `password=secret`, repeated. Ping is being used as a covert channel.
-
-### 3.12 DNS tunnelling (frames 257–260)
-- `192.168.56.10` sends DNS queries to `192.168.56.53` with very long, Base64-looking labels ending in `evil-lab.example`.
-- The first label decodes to `this-is-exfiltrated-data`, followed by `c2VjcmV0` = `secret`. A counter character (0–3) is appended to each query.
-- Long, high-entropy subdomains to an unknown domain = **DNS tunnelling / exfiltration**.
-
-**Fix (3.11–3.12):** egress filtering, restrict ICMP payload size, DNS monitoring (query length/entropy), block unknown external resolvers, IDS/IPS rules.
-
----
 
 ## 4. Attack timeline
 
